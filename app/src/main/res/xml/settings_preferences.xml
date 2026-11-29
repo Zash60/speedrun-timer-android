@@ -3,56 +3,80 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
-        android:title="@string/pref_header_timing">
+        android:title="@string/pref_header_timing"
+        app:dialogTheme="@style/AppPreferenceDialogTheme">
 
         <il.ronmad.speedruntimer.CountdownPreference
             android:key="@string/key_pref_timer_countdown"
             android:title="@string/pref_timer_countdown_title"
-            android:defaultValue="0" />
+            android:defaultValue="0"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
         <ListPreference
             android:key="@string/key_pref_compare_against"
             android:title="@string/pref_compare_against_title"
             android:entries="@array/compare_against"
             android:entryValues="@array/compare_against_values"
-            android:defaultValue="0" />
+            android:defaultValue="0"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/pref_header_display">
+        android:title="@string/pref_header_display"
+        app:dialogTheme="@style/AppPreferenceDialogTheme">
 
         <com.jaredrummler.android.colorpicker.ColorPreferenceCompat
             android:key="@string/key_pref_color_background"
             android:title="@string/pref_color_background_title"
+            android:summary="@string/pref_color_background_summary"
             android:defaultValue="@color/colorTimerBackgroundDefault"
             app:cpv_showAlphaSlider="true"
             app:cpv_allowPresets="false"
-            app:cpv_dialogType="custom" />
+            app:cpv_dialogType="custom"
+            app:cpv_borderColor="@color/outline"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
+
+        <com.jaredrummler.android.colorpicker.ColorPreferenceCompat
+            android:key="@string/key_pref_color_scrim"
+            android:title="@string/pref_color_scrim_title"
+            android:summary="@string/pref_color_scrim_summary"
+            android:defaultValue="@color/colorTimerScrimDefault"
+            app:cpv_showAlphaSlider="true"
+            app:cpv_allowPresets="false"
+            app:cpv_dialogType="custom"
+            app:cpv_borderColor="@color/outline"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
         <ListPreference
             android:key="@string/key_pref_timer_size"
             android:title="@string/pref_timer_size_title"
             android:entries="@array/timer_sizes"
             android:entryValues="@array/timer_sizes_values"
-            android:defaultValue="32" />
+            android:defaultValue="32"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
-        <CheckBoxPreference
+        <Preference
+            android:key="@string/key_pref_timer_font"
+            android:title="@string/pref_timer_font_title"
+            android:persistent="false" />
+
+        <SwitchPreferenceCompat
             android:key="@string/key_pref_timer_show_millis"
             android:title="@string/pref_timer_show_millis_title"
             android:defaultValue="true" />
 
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             android:key="@string/key_pref_timer_always_minutes"
             android:title="@string/pref_timer_always_show_minutes_title"
             android:defaultValue="true" />
 
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             android:key="@string/key_pref_timer_show_delta"
             android:title="@string/pref_timer_show_delta_title"
             android:defaultValue="true" />
 
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             android:key="@string/key_pref_timer_show_current_split"
             android:title="@string/pref_timer_show_current_split_title"
             android:defaultValue="true" />
@@ -60,59 +84,82 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/pref_header_timer_colors">
+        android:title="@string/pref_header_timer_colors"
+        app:dialogTheme="@style/AppPreferenceDialogTheme">
+
+        <il.ronmad.speedruntimer.TimerPreviewPreference
+            android:key="@string/key_pref_timer_colors_preview" />
 
         <com.jaredrummler.android.colorpicker.ColorPreferenceCompat
             android:key="@string/key_pref_color_neutral"
             android:title="@string/pref_color_neutral_title"
+            android:summary="@string/pref_color_neutral_summary"
             android:defaultValue="@color/colorTimerNeutralDefault"
             app:cpv_showAlphaSlider="true"
             app:cpv_allowPresets="false"
-            app:cpv_dialogType="custom" />
+            app:cpv_dialogType="custom"
+            app:cpv_borderColor="@color/outline"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
         <com.jaredrummler.android.colorpicker.ColorPreferenceCompat
             android:key="@string/key_pref_color_ahead"
             android:title="@string/pref_color_ahead_title"
+            android:summary="@string/pref_color_ahead_summary"
             android:defaultValue="@color/colorTimerAheadDefault"
             app:cpv_showAlphaSlider="true"
             app:cpv_allowPresets="false"
-            app:cpv_dialogType="custom" />
+            app:cpv_dialogType="custom"
+            app:cpv_borderColor="@color/outline"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
         <com.jaredrummler.android.colorpicker.ColorPreferenceCompat
             android:key="@string/key_pref_color_behind"
             android:title="@string/pref_color_behind_title"
+            android:summary="@string/pref_color_behind_summary"
             android:defaultValue="@color/colorTimerBehindDefault"
             app:cpv_showAlphaSlider="true"
             app:cpv_allowPresets="false"
-            app:cpv_dialogType="custom" />
+            app:cpv_dialogType="custom"
+            app:cpv_borderColor="@color/outline"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
         <com.jaredrummler.android.colorpicker.ColorPreferenceCompat
             android:key="@string/key_pref_color_pb"
             android:title="@string/pref_color_pb_title"
+            android:summary="@string/pref_color_pb_summary"
             android:defaultValue="@color/colorTimerPBDefault"
             app:cpv_showAlphaSlider="true"
             app:cpv_allowPresets="false"
-            app:cpv_dialogType="custom" />
+            app:cpv_dialogType="custom"
+            app:cpv_borderColor="@color/outline"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
         <com.jaredrummler.android.colorpicker.ColorPreferenceCompat
             android:key="@string/key_pref_color_best_segment"
             android:title="@string/pref_color_best_segment_title"
+            android:summary="@string/pref_color_best_segment_summary"
             android:defaultValue="@color/colorTimerBestSegmentDefault"
             app:cpv_showAlphaSlider="true"
             app:cpv_allowPresets="false"
-            app:cpv_dialogType="custom" />
+            app:cpv_dialogType="custom"
+            app:cpv_borderColor="@color/outline"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/pref_header_app_behavior">
+        android:title="@string/pref_header_app_behavior"
+        app:dialogTheme="@style/AppPreferenceDialogTheme">
 
-        <CheckBoxPreference
-            android:key="@string/key_pref_launch_games"
-            android:title="@string/pref_launch_games_title"
-            android:defaultValue="true" />
+        <ListPreference
+            android:key="@string/key_pref_theme"
+            android:title="@string/pref_theme_title"
+            android:entries="@array/theme_modes"
+            android:entryValues="@array/theme_modes_values"
+            android:defaultValue="system"
+            app:dialogTheme="@style/AppPreferenceDialogTheme" />
 
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             android:key="@string/key_pref_save_time_data"
             android:title="@string/pref_save_time_data_title"
             android:defaultValue="true" />

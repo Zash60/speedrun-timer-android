@@ -28,13 +28,29 @@ class CountdownPreference : DialogPreference {
         onPreferenceChangeListener = OnPreferenceChangeListener { _: Preference, value: Any ->
             (value as Long) != countdown
         }
-        summaryProvider = SummaryProvider { _: DialogPreference ->
-            "Timer starts at ${(-countdown).getFormattedTime()}"
+        summaryProvider = SummaryProvider { preference: DialogPreference ->
+            // Zero is the absence of a countdown, not a countdown that starts at zero.
+            if (countdown == 0L) {
+                preference.context.getString(R.string.pref_timer_countdown_summary_off)
+            } else {
+                preference.context.getString(
+                    R.string.pref_timer_countdown_summary,
+                    (-countdown).getFormattedTime()
+                )
+            }
         }
     }
 
+    @Deprecated(
+        "Deprecated in androidx.preference, kept because the framework still calls it",
+        ReplaceWith("onSetInitialValue(restorePersistedValue: Boolean, defaultValue: Long?)")
+    )
     override fun onGetDefaultValue(a: TypedArray, index: Int) = a.getInt(index, 0).toLong()
 
+    @Deprecated(
+        "Deprecated in androidx.preference, kept because the framework still calls it",
+        ReplaceWith("onSetInitialValue(restorePersistedValue: Boolean, defaultValue: Long?)")
+    )
     override fun onSetInitialValue(restorePersistedValue: Boolean, defaultValue: Any?) {
         countdown = if (restorePersistedValue)
             getPersistedLong(countdown) else ((defaultValue as? Long) ?: 0)

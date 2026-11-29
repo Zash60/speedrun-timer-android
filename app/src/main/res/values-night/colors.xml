@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The dark scheme is a scheme in its own right, not an inversion: the surfaces are the standard
+  Material dark neutrals and the two brand hues are the light steps of their own ramps, which is
+  what keeps them legible on #121212.
+-->
+<resources>
+
+    <color name="colorPrimary">#4DB6AC</color>
+    <color name="appBarSurface">#00565E</color>
+    <color name="colorPrimaryDark">#00363B</color>
+    <color name="colorAccent">#FF8A80</color>
+    <color name="colorHighlightedListItem">#334DB6AC</color>
+
+    <color name="textPrimary">#DEFFFFFF</color>
+    <color name="textSecondary">#99FFFFFF</color>
+
+    <color name="outline">#61FFFFFF</color>
+    <color name="divider">#1FFFFFFF</color>
+    <color name="backgroundSurface">#FF121212</color>
+
+</resources>

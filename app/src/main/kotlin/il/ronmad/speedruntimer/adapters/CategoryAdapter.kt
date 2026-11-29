@@ -7,12 +7,13 @@ import il.ronmad.speedruntimer.R
 import il.ronmad.speedruntimer.databinding.CategoryListItemBinding
 import il.ronmad.speedruntimer.getColorCpt
 import il.ronmad.speedruntimer.getFormattedTime
-import il.ronmad.speedruntimer.realm.Category
+import il.ronmad.speedruntimer.getThemedColor
+import il.ronmad.speedruntimer.data.Category
 
 private typealias CategoryViewHolder = BaseRecyclerViewAdapter.BaseViewHolder<Category, CategoryListItemBinding>
 
 class CategoryAdapter(val context: Context, categories: List<Category>) :
-    BaseRecyclerViewAdapter<Category, CategoryListItemBinding>(categories) {
+    BaseRecyclerViewAdapter<Category, CategoryListItemBinding>(categories, { it.id }) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         CategoryViewHolder(CategoryListItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
@@ -24,12 +25,12 @@ class CategoryAdapter(val context: Context, categories: List<Category>) :
             viewBinding.categoryName.text = category.name
             viewBinding.pbTime.text = if (category.bestTime > 0) category.bestTime.getFormattedTime() else "None yet"
             viewBinding.pbTime.setTextColor(
-                context.getColorCpt(
-                    if (category.bestTime > 0) R.color.colorAccent
-                    else android.R.color.primary_text_light
-                )
+                if (category.bestTime > 0) context.getColorCpt(R.color.colorAccent)
+                else context.getThemedColor(android.R.attr.textColorPrimary)
             )
             viewBinding.runsNum.text = category.runCount.toString()
+            viewBinding.playtimeValue.text =
+                category.playTime.getFormattedTime(dashIfZero = true)
         }
     }
 

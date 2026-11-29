@@ -2,38 +2,37 @@ package il.ronmad.speedruntimer
 
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
 import android.os.Build
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.EditText
 import android.widget.ExpandableListView
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.preference.PreferenceManager
 import com.google.gson.stream.JsonReader
 import il.ronmad.speedruntimer.activities.MainActivity
 import il.ronmad.speedruntimer.databinding.EditTimeLayoutBinding
 import il.ronmad.speedruntimer.databinding.TimerOverlayBinding
-import il.ronmad.speedruntimer.realm.*
 import il.ronmad.speedruntimer.web.Failure
 import il.ronmad.speedruntimer.web.Result
-import il.ronmad.speedruntimer.web.SplitsIO
 import il.ronmad.speedruntimer.web.Success
-import io.realm.Realm
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.util.*
 import kotlin.math.abs
 
-fun EditText.isValidForGame(realm: Realm): Boolean {
+fun EditText.isValidForGame(existingGameNames: Collection<String>): Boolean {
     return when {
         text.isNullOrBlank() -> {
             error = "Title must not be empty"
             requestFocus()
             false
         }
-        realm.gameExists(text.toString()) -> {
+        existingGameNames.any { it.equals(text.toString(), ignoreCase = true) } -> {
             error = "This game already exists"
             requestFocus()
             false
@@ -42,14 +41,24 @@ fun EditText.isValidForGame(realm: Realm): Boolean {
     }
 }
 
-fun EditText.isValidForCategory(game: Game): Boolean {
+fun EditText.isValidForCategory(existingCategoryNames: Collection<String>): Boolean =
+        isValidForCategory(text.toString(), existingCategoryNames)
+
+/**
+ * The category being validated can differ from what the field holds, since its name is the
+ * category joined with the variables picked alongside it.
+ */
+fun EditText.isValidForCategory(
+    categoryName: String,
+    existingCategoryNames: Collection<String>
+): Boolean {
     return when {
-        text.isNullOrBlank() -> {
+        categoryName.isBlank() -> {
             error = "Category must not be empty"
             requestFocus()
             false
         }
-        game.categoryExists(text.toString()) -> {
+        existingCategoryNames.any { it.equals(categoryName, ignoreCase = true) } -> {
             error = "This category already exists"
             requestFocus()
             false
@@ -58,14 +67,14 @@ fun EditText.isValidForCategory(game: Game): Boolean {
     }
 }
 
-fun EditText.isValidForSplit(category: Category): Boolean {
+fun EditText.isValidForSplit(existingSplitNames: Collection<String>): Boolean {
     return when {
         text.isNullOrBlank() -> {
             error = "Split name must not be empty"
             requestFocus()
             false
         }
-        category.splitExists(text.toString()) -> {
+        existingSplitNames.any { it.equals(text.toString(), ignoreCase = true) } -> {
             error = "This split already exists"
             requestFocus()
             false
@@ -155,9 +164,38 @@ val Context?.app
 
 fun Context.getColorCpt(color: Int) = ContextCompat.getColor(this, color)
 
+/** Resolves a theme attribute such as `android.R.attr.textColorSecondary` to a colour int. */
+fun Context.getThemedColor(attr: Int): Int {
+    val typedValue = TypedValue()
+    theme.resolveAttribute(attr, typedValue, true)
+    // A colour attribute is often a ColorStateList reference rather than a literal. Handing the
+    // reference straight to setTextColor paints the text in whatever that number happens to be,
+    // which in the dark scheme is not the colour the theme resolved to at all.
+    return if (typedValue.resourceId != 0) {
+        ContextCompat.getColor(this, typedValue.resourceId)
+    } else {
+        typedValue.data
+    }
+}
+
 fun Context.pixelToDp(pixels: Float): Int {
     val scale = resources.displayMetrics.density
     return (pixels * scale + 0.5f).toInt()
+}
+
+/**
+ * Pads a view's bottom by the navigation bar inset, so the last rows of a list can be scrolled
+ * clear of the system bar instead of resting underneath it. Android 15+ draws every window edge
+ * to edge, so a screen that only pads its app bar leaves its bottom content hidden.
+ */
+fun View.padBottomForNavigationBar() {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { target, insets ->
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        target.updatePadding(bottom = bars.bottom)
+        insets
+    }
 }
 
 fun Context.startTimerService(gameName: String, categoryName: String) {
@@ -180,23 +218,6 @@ fun Context.minimizeApp() {
     startActivity(homeIntent)
 }
 
-suspend fun Context.tryLaunchGame(gameName: String): Boolean {
-    val sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this)
-    if (!sharedPrefs.getBoolean(getString(R.string.key_pref_launch_games), true)) {
-        return false
-    }
-    val app = this.app ?: return false
-    withContext(Dispatchers.Default) {
-        app.setupInstalledAppsMap()
-    }
-    app.installedAppsMap[gameName.lowercase(Locale.US)]?.let {
-        showToast("Launching ${packageManager.getApplicationLabel(it)}...")
-        startActivity(packageManager.getLaunchIntentForPackage(it.packageName))
-        return true
-    }
-    return false
-}
-
 fun Context.showToast(text: String, length: Int = Toast.LENGTH_SHORT) {
     Toast.makeText(this, text, length).show()
 }
@@ -213,32 +234,6 @@ private fun getComparison(context: Context): Comparison {
         // Best Segments
         "1" -> Comparison.BEST_SEGMENTS
         else -> Comparison.PERSONAL_BEST
-    }
-}
-
-inline fun <T> Iterable<T>.sumByLong(selector: (T) -> Long) =
-    fold(0L) { acc, curr -> acc + selector(curr) }
-
-/**
- * Converts Run to Category, adding it to Realm.
- * This overwrites the category's splits if they exist.
- */
-fun SplitsIO.Run.toRealmCategory(
-    gameName: String = this.gameName,
-    categoryName: String = this.categoryName
-): Category {
-    return withRealm {
-        val game = getGameByName(gameName) ?: addGame(gameName)
-        val category = game.getCategoryByName(categoryName) ?: game.addCategory(categoryName)
-        category.apply {
-            executeTransaction { splits.deleteAllFromRealm() }
-            segments.forEach {
-                addSplit(it.segmentName)
-                    .updateData(pbTime = it.pbDuration, bestTime = it.bestDuration)
-            }
-            setPBFromSplits()
-            updateData(runCount = attemptsTotal)
-        }
     }
 }
 

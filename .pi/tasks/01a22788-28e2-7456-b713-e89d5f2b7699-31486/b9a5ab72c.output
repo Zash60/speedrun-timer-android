@@ -1,0 +1,11 @@
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:19:26 Unresolved reference 'chronoDigitVisibility'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:29:26 Unresolved reference 'chronoDigitVisibility'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:38:26 Unresolved reference 'chronoDigitVisibility'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:47:27 Unresolved reference 'chronoDigitVisibility'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:57:30 Unresolved reference 'chronoDigitVisibility'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:61:27 Unresolved reference 'chronoDigitVisibility'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:70:26 Unresolved reference 'chronoDigitVisibility'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:82:26 Unresolved reference 'chronoDigitVisibility'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:95:25 Unresolved reference 'nextSplitIndex'.
+e: file:///root/speedrun-timer-android/app/src/test/kotlin/il/ronmad/speedruntimer/ChronometerTests.kt:100:28 Unresolved reference 'nextSplitIndex'.
+exit=0

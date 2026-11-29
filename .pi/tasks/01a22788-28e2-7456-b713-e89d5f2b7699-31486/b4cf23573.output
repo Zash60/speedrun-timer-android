@@ -1,0 +1,8 @@
+EXIT=1
+e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/Chronometer.kt:97:5 'public' function exposes its 'internal' parameter type 'ChronometerConfig'.
+e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/TimerService.kt:417:29 Unresolved reference 'running'.
+e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/TimerService.kt:701:68 Unresolved reference 'colorBestSegment'.
+e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/TimerService.kt:702:42 Unresolved reference 'colorAhead'.
+e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/TimerService.kt:703:37 Unresolved reference 'colorBehind'.
+> Task :app:compileDebugKotlin FAILED
+BUILD FAILED in 37s

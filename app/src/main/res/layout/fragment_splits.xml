@@ -36,18 +36,23 @@
             app:layout_constraintBaseline_toBaselineOf="@id/comparisonText"
             app:layout_constraintHorizontal_weight="1" />
 
+        <!--
+          The three headers wrap independently — the name is one line, the two times are two — so
+          each keeps only its top constraint and holds its own height. A minHeight once sat on the
+          name alone and, between a top and a bottom constraint, centred that single line below the
+          two-line ones. A Barrier now sits below all three so the list starts after the tallest,
+          and every first line shares the same y.
+        -->
         <TextView
             android:id="@+id/nameHeaderText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:minHeight="?android:attr/listPreferredItemHeightSmall"
             android:padding="8dp"
             android:layout_marginTop="8dp"
-            android:gravity="start|center_vertical"
+            android:gravity="start"
             android:text="@string/splits_header_name"
             android:textAppearance="@style/TextAppearance.Widget.AppCompat.Toolbar.Subtitle"
             app:layout_constraintTop_toBottomOf="@id/comparisonText"
-            app:layout_constraintBottom_toTopOf="@+id/recyclerView"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/segmentDurationHeaderText"
             app:layout_constraintHorizontal_chainStyle="spread_inside"
@@ -59,11 +64,10 @@
             android:layout_height="wrap_content"
             android:padding="8dp"
             android:layout_marginTop="8dp"
-            android:gravity="center"
+            android:gravity="center_horizontal"
             android:text="@string/splits_header_segment_time"
             android:textAppearance="@style/TextAppearance.Widget.AppCompat.Toolbar.Subtitle"
             app:layout_constraintTop_toBottomOf="@id/comparisonText"
-            app:layout_constraintBottom_toTopOf="@+id/recyclerView"
             app:layout_constraintStart_toEndOf="@id/nameHeaderText"
             app:layout_constraintEnd_toStartOf="@+id/splitTimeHeaderText"
             app:layout_constraintHorizontal_weight="1" />
@@ -74,20 +78,27 @@
             android:layout_height="wrap_content"
             android:padding="8dp"
             android:layout_marginTop="8dp"
-            android:gravity="center"
+            android:gravity="center_horizontal"
             android:text="@string/splits_header_split_time"
             android:textAppearance="@style/TextAppearance.Widget.AppCompat.Toolbar.Subtitle"
             app:layout_constraintTop_toBottomOf="@id/comparisonText"
-            app:layout_constraintBottom_toTopOf="@+id/recyclerView"
             app:layout_constraintStart_toEndOf="@id/segmentDurationHeaderText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_weight="1" />
+
+        <!-- Starts the list after whichever header is tallest, so none of them overlaps it. -->
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/headersBarrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="nameHeaderText,segmentDurationHeaderText,splitTimeHeaderText" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:layout_constraintTop_toBottomOf="@id/nameHeaderText"
+            app:layout_constraintTop_toBottomOf="@id/headersBarrier"
             app:layout_constraintBottom_toTopOf="@+id/sobTitleText"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -141,16 +152,6 @@
             app:layout_constraintTop_toBottomOf="@id/sobTitleText"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <ProgressBar
-            android:id="@+id/splitsProgressBar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.core.widget.NestedScrollView>

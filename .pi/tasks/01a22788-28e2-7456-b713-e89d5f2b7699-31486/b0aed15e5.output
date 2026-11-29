@@ -1,0 +1,30 @@
+> Task :app:javaPreCompileReleaseUnitTest FROM-CACHE
+> Task :app:dataBindingGenBaseClassesRelease FROM-CACHE
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processReleaseResources
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+> Task :app:kspReleaseKotlin
+w: [ksp] /root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/data/GameDao.kt:36: The DAO function return type (kotlin.collections.List<kotlin.String?>) with the nullable type argument is meaningless because for now Room will never put a null value in a result.
+w: [ksp] /root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/data/GameDao.kt:143: The DAO function return type (kotlin.collections.List<kotlin.String?>) with the nullable type argument is meaningless because for now Room will never put a null value in a result.
+w: [ksp] /root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/data/GameDao.kt:146: The DAO function return type (kotlin.collections.List<kotlin.String?>) with the nullable type argument is meaningless because for now Room will never put a null value in a result.
+w: [ksp] /root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/data/GameDao.kt:155: The DAO function return type (kotlin.collections.List<kotlin.String?>) with the nullable type argument is meaningless because for now Room will never put a null value in a result.
+
+> Task :app:compileReleaseKotlin
+w: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/fragments/CountdownPreferenceDialogFragment.kt:60:17 'fun setTargetFragment(p0: Fragment?, p1: Int): Unit' is deprecated. Deprecated in Java.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:processReleaseJavaRes
+> Task :app:bundleReleaseClassesToRuntimeJar
+> Task :app:bundleReleaseClassesToCompileJar
+> Task :app:kspReleaseUnitTestKotlin
+> Task :app:compileReleaseUnitTestKotlin
+> Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processReleaseUnitTestJavaRes
+> Task :app:testReleaseUnitTest
+> Task :app:test
+
+BUILD SUCCESSFUL in 4m 9s
+59 actionable tasks: 28 executed, 9 from cache, 22 up-to-date

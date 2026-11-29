@@ -4,10 +4,30 @@
     <dimen name="activity_vertical_margin">16dp</dimen>
 
     <dimen name="dialog_padding">20dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
+
+    <!-- A heading needs more air above it than below, so it reads as a title and not a divider. -->
+    <dimen name="preference_category_top_margin">24dp</dimen>
+    <dimen name="preference_category_bottom_margin">8dp</dimen>
+
+    <dimen name="timer_colors_preview_padding">20dp</dimen>
 
     <!--
-Refer to App Widget Documentation for margin information
-http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
+      The category row shares its width between weighted values and wrap_content labels. At a
+      large font scale the labels can eat the remainder and leave a weighted view zero wide,
+      which hides the value entirely, so the values carry a floor.
     -->
-    <dimen name="widget_margin">0dp</dimen>
+    <dimen name="category_value_min_width">80dp</dimen>
+
+    <dimen name="split_image_preview_size">64dp</dimen>
+    <dimen name="split_thumbnail_size">36dp</dimen>
+    <dimen name="timer_split_image_size">40dp</dimen>
+    <dimen name="split_image_corner_radius">8dp</dimen>
+    <dimen name="timer_corner_radius">24dp</dimen>
+    <dimen name="timer_padding_horizontal">12dp</dimen>
+    <dimen name="timer_padding_vertical">6dp</dimen>
+
+    <!-- Row height of the autocomplete suggestion list, used to place that list. -->
+    <dimen name="autocomplete_dropdown_row_height">40dp</dimen>
+
 </resources>

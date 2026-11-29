@@ -3,8 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/menu_add_games"
-        android:title="@string/menu_add_installed_games"
+        android:id="@+id/menu_import_livesplit"
+        android:title="@string/menu_import_livesplit"
         android:orderInCategory="100"
         app:showAsAction="never" />
 
@@ -12,12 +12,6 @@
         android:id="@+id/menu_settings"
         android:title="@string/menu_settings"
         android:orderInCategory="101"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/menu_help"
-        android:title="@string/menu_help"
-        android:orderInCategory="102"
         app:showAsAction="never" />
 
 </menu>

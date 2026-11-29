@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      Only the colours differ at night; the structural overrides are inherited from
+      AppPreferenceThemeBase so both schemes lay the list out identically.
+    -->
+    <style name="AppPreferenceThemeOverlay" parent="AppPreferenceThemeBase">
+        <item name="android:colorBackground">@color/backgroundSurface</item>
+        <item name="android:textColorPrimary">@color/textPrimary</item>
+        <item name="android:textColorSecondary">@color/textSecondary</item>
+    </style>
+
+    <!-- The colour picker brings its own layout, so the window behind it has to be dark too. -->
+    <style name="AppPreferenceDialogTheme" parent="Theme.Material3.DayNight.Dialog">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="colorSurface">@color/backgroundSurface</item>
+        <item name="colorOnSurface">@color/textPrimary</item>
+        <item name="colorOnSurfaceVariant">@color/textSecondary</item>
+    </style>
+
+</resources>

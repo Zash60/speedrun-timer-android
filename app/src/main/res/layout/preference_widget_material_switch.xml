@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  androidx.preference ships a layout that hosts AppCompat's switch, whose thumb is drawn larger
+  than its track. Material's switch keeps the thumb inside the track and is what the platform now
+  expects, so the preference points at this instead.
+-->
+<com.google.android.material.materialswitch.MaterialSwitch
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/switchWidget"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@null"
+    android:clickable="false"
+    android:focusable="false"
+    android:minWidth="48dp"
+    android:minHeight="48dp" />

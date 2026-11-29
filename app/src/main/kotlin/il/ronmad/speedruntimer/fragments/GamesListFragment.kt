@@ -8,20 +8,22 @@ import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import il.ronmad.speedruntimer.Dialogs
 import il.ronmad.speedruntimer.R
-import il.ronmad.speedruntimer.TAG_GAME_FRAGMENT
+import il.ronmad.speedruntimer.TAG_CATEGORY_LIST_FRAGMENT
 import il.ronmad.speedruntimer.adapters.GameAdapter
+import il.ronmad.speedruntimer.data.Game
 import il.ronmad.speedruntimer.databinding.FragmentGamesListBinding
-import il.ronmad.speedruntimer.realm.*
-import io.realm.kotlin.where
 
 class GamesListFragment : BaseFragment<FragmentGamesListBinding>(FragmentGamesListBinding::inflate) {
 
+    private var games: List<Game> = emptyList()
     private var mAdapter: GameAdapter? = null
     private var mActionMode: ActionMode? = null
     private var mActionModeCallback: MyActionModeCallback? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    // Coming back from a game's categories puts this fragment back on screen without recreating
+    // it, so the title it shares with them has to be restored on every resume, not just on create.
+    override fun onResume() {
+        super.onResume()
         mActionBar?.apply {
             title = activity.getString(R.string.app_name)
             setDisplayHomeAsUpEnabled(false)
@@ -32,55 +34,59 @@ class GamesListFragment : BaseFragment<FragmentGamesListBinding>(FragmentGamesLi
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerView()
         setupActionMode()
-        checkEmptyList()
+        refreshList()
 
         fabAdd.setOnClickListener { onFabAddPressed() }
         fabAdd.show()
     }
 
     override fun onFabAddPressed() {
-        Dialogs.showNewGameDialog(activity, realm) {
-            addGame(it)
+        Dialogs.showNewGameDialog(activity, games.map { it.name }) {
+            launchOnView {
+                repository.addGame(it)
+                refreshList(clearSelection = true)
+            }
         }
     }
 
-    fun refreshList() {
-        mAdapter?.notifyDataSetChanged()
-        checkEmptyList()
-        mActionMode?.finish()
-    }
-
-    private fun checkEmptyList() {
-        viewBinding.emptyList.visibility = if (realm.where<Game>().count() == 0L) View.VISIBLE else View.GONE
-    }
-
-    private fun addGame(name: String) {
-        realm.addGame(name)
-        mAdapter?.onItemAdded()
-        checkEmptyList()
-        mActionMode?.finish()
+/**
+     * Reloads the games. [clearSelection] ends the contextual selection, which is what a change
+     * to the games themselves calls for; a plain resume — or the activity refreshing every
+     * screen after an import — leaves a selection the user was in the middle of alone.
+     */
+    fun refreshList(clearSelection: Boolean = false) {
+        // This is also called from the activity while the fragment sits on the back stack with a
+        // destroyed view, so the load runs on the fragment's lifecycle and the UI is only touched
+        // when there is still a view to touch.
+        launchIfViewAlive { binding ->
+            games = repository.getAllGames()
+            mAdapter?.data = games
+            binding?.emptyList?.visibility = if (games.isEmpty()) View.VISIBLE else View.GONE
+            if (clearSelection) mActionMode?.finish()
+        }
     }
 
     private fun editGameName(game: Game, newName: String) {
-        game.setGameName(newName)
-        mAdapter?.onItemsEdited()
-        mActionMode?.finish()
+        launchOnView {
+            repository.renameGame(game, newName)
+            refreshList(clearSelection = true)
+        }
     }
 
     private fun removeGames(toRemove: Collection<Long>) {
         if (toRemove.isEmpty()) return
-        realm.removeGames(toRemove)
-        mAdapter?.onItemsRemoved()
-        checkEmptyList()
-        mActionMode?.finish()
+        launchOnView {
+            repository.removeGames(toRemove)
+            refreshList(clearSelection = true)
+        }
     }
 
     private fun setupActionMode() {
         mActionModeCallback = MyActionModeCallback(mAdapter!!).apply {
             onEditPressed = {
                 mAdapter?.selectedItems?.singleOrNull()?.let { id ->
-                    realm.getGameById(id)?.let { game ->
-                        Dialogs.showEditGameDialog(activity, game) {
+                    games.firstOrNull { it.id == id }?.let { game ->
+                        Dialogs.showEditGameDialog(activity, game, games.map { it.name }) {
                             editGameName(game, it)
                         }
                     }
@@ -100,7 +106,7 @@ class GamesListFragment : BaseFragment<FragmentGamesListBinding>(FragmentGamesLi
     }
 
     private fun setupRecyclerView() {
-        mAdapter = GameAdapter(realm.where<Game>().findAll()).apply {
+        mAdapter = GameAdapter(games).apply {
             onItemClickListener = { holder, position ->
                 if (mActionMode == null) {
                     val game = holder.item
@@ -111,8 +117,8 @@ class GamesListFragment : BaseFragment<FragmentGamesListBinding>(FragmentGamesLi
                         )
                         .replace(
                             R.id.fragment_container,
-                            GameFragment.newInstance(game.name),
-                            TAG_GAME_FRAGMENT
+                            CategoryListFragment.newInstance(game.name),
+                            TAG_CATEGORY_LIST_FRAGMENT
                         )
                         .addToBackStack(null)
                         .commitAllowingStateLoss()

@@ -1,123 +1,207 @@
 package il.ronmad.speedruntimer.fragments
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.*
 import android.widget.AdapterView
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
-import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import il.ronmad.speedruntimer.*
 import il.ronmad.speedruntimer.adapters.SplitAdapter
+import il.ronmad.speedruntimer.data.Category
+import il.ronmad.speedruntimer.data.Game
+import il.ronmad.speedruntimer.data.Split
+import il.ronmad.speedruntimer.data.sumOfBestSegments
 import il.ronmad.speedruntimer.databinding.FragmentSplitsBinding
-import il.ronmad.speedruntimer.realm.*
-import il.ronmad.speedruntimer.ui.SplitsIOViewModel
+import il.ronmad.speedruntimer.lss.LiveSplitFile
+import il.ronmad.speedruntimer.lss.LssRun
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
 
 class SplitsFragment : BaseFragment<FragmentSplitsBinding>(FragmentSplitsBinding::inflate) {
 
-    lateinit var category: Category
-    var mAdapter: SplitAdapter? = null
+    private lateinit var category: Category
+    private lateinit var gameName: String
+    private lateinit var categoryName: String
+    private var game: Game? = null
+    private var splits: List<Split> = emptyList()
+    private var mAdapter: SplitAdapter? = null
     private var mActionMode: ActionMode? = null
     private var mActionModeCallback: MyActionModeCallback? = null
 
-    private lateinit var splitsIOViewModel: SplitsIOViewModel
+    /** Set while a split dialog is open, so the picked image can be handed back to it. */
+    private var openImageController: SplitImageController? = null
+
+    private val pickTimerBackground = registerForActivityResult(PickVisualMedia()) { uri ->
+        uri?.let { onTimerBackgroundPicked(it) }
+    }
+
+    private val pickSplitImage = registerForActivityResult(PickVisualMedia()) { uri ->
+        val controller = openImageController ?: return@registerForActivityResult
+        if (uri == null) controller.onImagePickCancelled() else controller.onImagePicked(uri)
+    }
+
+    /** Set while the system asks where to write, so the run can be written once it answers. */
+    private var pendingExport: LssRun? = null
+
+    /**
+     * Splits files have no MIME type of their own, and asking for one only makes the system
+     * append an extension of its own to the name, so the file is written with the name as given.
+     */
+    private val exportLivesplitFile =
+        registerForActivityResult(CreateDocument("*/*")) { uri ->
+            val run = pendingExport
+            pendingExport = null
+            if (uri != null && run != null) writeLivesplit(uri, run)
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val gameName = requireArguments().getString(ARG_GAME_NAME)!!
-        val categoryName = requireArguments().getString(ARG_CATEGORY_NAME)!!
-        category = realm.getCategoryByName(gameName, categoryName)!!
-
-        mActionBar?.apply {
-            title = category.gameName
-            subtitle = category.name
-            setDisplayHomeAsUpEnabled(true)
-        }
+        gameName = requireArguments().getString(ARG_GAME_NAME)!!
+        categoryName = requireArguments().getString(ARG_CATEGORY_NAME)!!
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        splitsIOViewModel = ViewModelProvider(this).get(SplitsIOViewModel::class.java).apply {
-            importedRun.observe(viewLifecycleOwner) { run ->
-                run?.handle()?.let {
-                    it.toRealmCategory(category.gameName, category.name)
-                    refresh()
-                }
-            }
-            progressBar.observe(viewLifecycleOwner) { progress ->
-                progress?.let {
-                    viewBinding.splitsProgressBar.visibility = if (it) View.VISIBLE else View.GONE
-                }
-            }
-            claimUri.observe(viewLifecycleOwner) { uri ->
-                uri?.handle()?.let {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)))
-                }
-            }
-            toast.observe(viewLifecycleOwner) { toast ->
-                toast?.handle()?.let {
-                    context?.showToast(it.message)
-                }
-            }
-        }
-
+        setupMenu()
         setupRecyclerView()
         setupActionMode()
         setupComparisonSpinner()
-        updateSob()
+        refresh()
 
         fabAdd.setOnClickListener { onFabAddPressed() }
     }
 
+    override fun onResume() {
+        super.onResume()
+        refresh()
+    }
+
+    private fun setupMenu() {
+        requireActivity().addMenuProvider(
+            object : MenuProvider {
+                override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
+                    inflater.inflate(R.menu.splits_actions, menu)
+                }
+
+                override fun onPrepareMenu(menu: Menu) {
+                    val hasBackground = game?.imagePath != null
+                    menu.findItem(R.id.menu_remove_timer_background)?.isVisible = hasBackground
+                }
+
+                override fun onMenuItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+                    R.id.menu_clear_splits -> {
+                        onClearSplitsPressed()
+                        true
+                    }
+                    R.id.menu_export_livesplit -> {
+                        onExportLivesplitPressed()
+                        true
+                    }
+                    R.id.menu_set_timer_background -> {
+                        pickTimerBackground.launch(
+                            PickVisualMediaRequest(PickVisualMedia.ImageOnly)
+                        )
+                        true
+                    }
+                    R.id.menu_remove_timer_background -> {
+                        onRemoveTimerBackgroundPressed()
+                        true
+                    }
+                    else -> false
+                }
+            },
+            viewLifecycleOwner,
+            Lifecycle.State.RESUMED
+        )
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        openImageController = null
         mActionBar?.subtitle = null
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.splits_actions, menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            android.R.id.home -> {
-                activity.onBackPressed()
-                true
-            }
-            R.id.menu_export_splitsio -> {
-                onExportSplitsioPressed()
-                true
-            }
-            R.id.menu_import_splitsio -> {
-                onImportSplitsioPressed()
-                true
-            }
-            R.id.menu_clear_splits -> {
-                onClearSplitsPressed()
-                true
-            }
-            else -> false
-        }
-    }
-
     override fun onFabAddPressed() {
-        Dialogs.showNewSplitDialog(activity, category) { name, position ->
-            addSplit(name, position)
+        val controller = SplitImageController { launchSplitImagePicker() }
+        openImageController = controller
+        Dialogs.showNewSplitDialog(
+            activity, splits.size, splits.map { it.name }, controller
+        ) { name, position, image ->
+            addSplit(name, position, image)
         }
     }
 
-    private fun refresh() {
-        mAdapter?.notifyDataSetChanged()
-        updateSob()
-        mActionMode?.finish()
+    private fun launchSplitImagePicker() {
+        pickSplitImage.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
     }
 
-    private fun addSplit(name: String, position: Int) {
-        category.addSplit(name, position)
-        mAdapter?.onItemAdded(position)
-        mActionMode?.finish()
+    private fun onTimerBackgroundPicked(uri: Uri) {
+        val game = game ?: return
+        launchOnView {
+            val stored = Images.store(
+                requireContext(),
+                uri,
+                Images.gameFileName(game.id),
+                Images.GAME_MAX_DIMENSION
+            )
+            if (stored == null) {
+                requireContext().showToast("Couldn't read that image")
+                return@launchOnView
+            }
+            val previous = game.imagePath
+            repository.setGameImage(game, stored)
+            if (previous != stored) Images.delete(previous)
+            refresh()
+        }
+    }
+
+    private fun onRemoveTimerBackgroundPressed() {
+        val game = game ?: return
+        Dialogs.showRemoveTimerBackgroundDialog(activity) {
+            launchOnView {
+                repository.setGameImage(game, null)
+                Images.delete(game.imagePath)
+                refresh()
+            }
+        }
+    }
+
+/**
+     * Reloads the category's data. [clearSelection] ends the contextual selection, which is what
+     * a change to the splits themselves calls for; a plain resume — coming back from another
+     * app, say — leaves a selection the user was in the middle of alone.
+     */
+    internal fun refresh(clearSelection: Boolean = false) {
+        launchOnView {
+            category = repository.getCategoryByName(gameName, categoryName) ?: return@launchOnView
+            game = repository.getGameById(category.gameId)
+            splits = repository.getSplits(category.id)
+            mAdapter?.data = splits
+            mActionBar?.apply {
+                title = category.gameName
+                subtitle = category.name
+                setDisplayHomeAsUpEnabled(true)
+            }
+            requireActivity().invalidateOptionsMenu()
+            updateSob()
+            if (clearSelection) mActionMode?.finish()
+        }
+    }
+
+    private fun addSplit(name: String, position: Int, image: SplitImageChoice) {
+        launchOnView {
+            val added = repository.addSplit(category.id, name, position)
+            applyImageChoice(added, image)
+            refresh(clearSelection = true)
+        }
     }
 
     private fun editSplit(
@@ -125,35 +209,66 @@ class SplitsFragment : BaseFragment<FragmentSplitsBinding>(FragmentSplitsBinding
         newName: String,
         newPBTime: Long,
         newBestTime: Long,
-        newPosition: Int
+        newPosition: Int,
+        image: SplitImageChoice
     ) {
-        split.updateData(newName, newPBTime, newBestTime)
-        val position = split.getPosition()
-        mAdapter?.onItemEdited(position)
-        if (newPosition != position) {
-            split.moveToPosition(newPosition)
-            mAdapter?.onItemMoved(position, newPosition)
+        launchOnView {
+            repository.updateSplit(split, newName, newPBTime, newBestTime)
+            val position = splits.indexOfFirst { it.id == split.id }
+            if (newPosition != position) {
+                repository.moveSplit(split, newPosition)
+            }
+            applyImageChoice(split, image)
+            repository.setCategoryBestTimeFromSplits(category.id)
+            refresh(clearSelection = true)
         }
-        category.setPBFromSplits()
-        updateSob()
-        mActionMode?.finish()
+    }
+
+    /** Copies the picked image into the app's storage, or clears the split's, and points the
+     *  database at the result. The split has to exist first, since the file is named after it. */
+    private suspend fun applyImageChoice(split: Split, image: SplitImageChoice) {
+        when (image) {
+            is SplitImageChoice.Unchanged -> Unit
+            is SplitImageChoice.Removed -> {
+                repository.setSplitImage(split, null)
+                Images.delete(split.imagePath)
+            }
+            is SplitImageChoice.Picked -> {
+                val stored = Images.store(
+                    requireContext(),
+                    image.uri,
+                    Images.splitFileName(split.id),
+                    Images.SPLIT_MAX_DIMENSION
+                )
+                if (stored == null) {
+                    requireContext().showToast("Couldn't read that image")
+                    return
+                }
+                repository.setSplitImage(split, stored)
+                if (split.imagePath != stored) Images.delete(split.imagePath)
+            }
+        }
     }
 
     private fun removeSplits(toRemove: Collection<Long>) {
         if (toRemove.isEmpty()) return
-        category.removeSplits(toRemove)
-        category.setPBFromSplits()
-        refresh()
+        launchOnView {
+            repository.removeSplits(toRemove)
+            repository.setCategoryBestTimeFromSplits(category.id)
+            refresh(clearSelection = true)
+        }
     }
 
     private fun clearSplits() {
-        category.clearSplits()
-        category.setPBFromSplits()
-        refresh()
+        launchOnView {
+            repository.clearSplits(category.id)
+            repository.setCategoryBestTimeFromSplits(category.id)
+            refresh(clearSelection = true)
+        }
     }
 
     private fun updateSob() {
-        viewBinding.sobValueText.text = category.calculateSob().getFormattedTime(dashIfZero = true)
+        viewBinding.sobValueText.text = splits.sumOfBestSegments().getFormattedTime(dashIfZero = true)
     }
 
     private fun onClearSplitsPressed() {
@@ -162,28 +277,44 @@ class SplitsFragment : BaseFragment<FragmentSplitsBinding>(FragmentSplitsBinding
         }
     }
 
-    private fun onExportSplitsioPressed() {
-        if (category.splits.isEmpty()) {
-            context?.showToast("There must be at least one split.")
-            return
+    private fun onExportLivesplitPressed() {
+        launchOnView {
+            val run = repository.toLssRun(category)
+            pendingExport = run
+            exportLivesplitFile.launch(lssFileName(run))
         }
-        context?.showToast("Uploading...")
-        splitsIOViewModel.exportRun(category.toRun())
     }
 
-    private fun onImportSplitsioPressed() {
-        Dialogs.showImportSplitsDialog(activity, category.splits.isNotEmpty()) { id ->
-            splitsIOViewModel.importRun(id)
+    private fun writeLivesplit(uri: Uri, run: LssRun) {
+        launchOnView {
+            val written = withContext(Dispatchers.IO) {
+                runCatching {
+                    requireContext().contentResolver.openOutputStream(uri)
+                        ?.bufferedWriter()
+                        ?.use { it.write(LiveSplitFile.write(run)) }
+                        ?: throw IOException("Couldn't write that file")
+                }
+            }
+            requireContext().showToast(
+                getString(if (written.isSuccess) R.string.toast_export_done else R.string.toast_export_failed)
+            )
         }
     }
+
+    /** LiveSplit names its own files this way, so a name that lands next to its splits is useful. */
+    private fun lssFileName(run: LssRun) =
+        "${run.gameName} - ${run.categoryName}.lss"
 
     private fun setupActionMode() {
         mActionModeCallback = MyActionModeCallback(mAdapter!!).apply {
             onEditPressed = {
                 mAdapter?.selectedItems?.singleOrNull()?.let { id ->
-                    category.getSplitById(id)?.let {
-                        Dialogs.showEditSplitDialog(activity, it) { name, newPBTime, newBestTime, newPosition ->
-                            editSplit(it, name, newPBTime, newBestTime, newPosition)
+                    splits.firstOrNull { it.id == id }?.let { split ->
+                        val controller = SplitImageController { launchSplitImagePicker() }
+                        openImageController = controller
+                        Dialogs.showEditSplitDialog(activity, split, splits, controller) {
+                                name, newPBTime, newBestTime, newPosition, image ->
+                            editSplit(split, name, newPBTime, newBestTime, newPosition, image)
                         }
                     }
                 }
@@ -196,14 +327,13 @@ class SplitsFragment : BaseFragment<FragmentSplitsBinding>(FragmentSplitsBinding
                         }
                     }
                 }
-
             }
             onDestroy = { mActionMode = null }
         }
     }
 
     private fun setupRecyclerView() {
-        mAdapter = SplitAdapter(category.splits, activity.getComparison()).apply {
+        mAdapter = SplitAdapter(splits, activity.getComparison()).apply {
             onItemClickListener = { _, position ->
                 mActionMode?.let {
                     mAdapter?.toggleItemSelected(position)
@@ -245,6 +375,7 @@ class SplitsFragment : BaseFragment<FragmentSplitsBinding>(FragmentSplitsBinding
     }
 
     companion object {
+
         fun newInstance(gameName: String, categoryName: String) = SplitsFragment().apply {
             arguments = Bundle().also {
                 it.putString(ARG_GAME_NAME, gameName)
@@ -253,4 +384,3 @@ class SplitsFragment : BaseFragment<FragmentSplitsBinding>(FragmentSplitsBinding
         }
     }
 }
-

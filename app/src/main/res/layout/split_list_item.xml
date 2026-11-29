@@ -9,6 +9,21 @@
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <ImageView
+        android:id="@+id/splitImage"
+        android:layout_width="@dimen/split_thumbnail_size"
+        android:layout_height="@dimen/split_thumbnail_size"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/split_image_preview_desc"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/nameText"
+        tools:src="@drawable/ic_image_black_24dp"
+        tools:visibility="visible" />
+
     <TextView
         android:id="@+id/nameText"
         android:layout_width="0dp"
@@ -20,7 +35,7 @@
         android:ellipsize="end"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/splitImage"
         app:layout_constraintEnd_toStartOf="@+id/segmentDurationText"
         app:layout_constraintHorizontal_chainStyle="spread_inside"
         app:layout_constraintHorizontal_weight="2"

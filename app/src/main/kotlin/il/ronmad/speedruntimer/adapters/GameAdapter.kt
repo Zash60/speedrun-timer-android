@@ -3,11 +3,12 @@ package il.ronmad.speedruntimer.adapters
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import il.ronmad.speedruntimer.databinding.GamesListItemBinding
-import il.ronmad.speedruntimer.realm.Game
+import il.ronmad.speedruntimer.data.Game
 
 private typealias GameViewHolder = BaseRecyclerViewAdapter.BaseViewHolder<Game, GamesListItemBinding>
 
-class GameAdapter(games: List<Game>) : BaseRecyclerViewAdapter<Game, GamesListItemBinding>(games) {
+class GameAdapter(games: List<Game>) :
+    BaseRecyclerViewAdapter<Game, GamesListItemBinding>(games, { it.id }) {
 
     init {
         setHasStableIds(true)

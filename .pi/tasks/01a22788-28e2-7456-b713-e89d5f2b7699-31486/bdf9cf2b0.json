@@ -1,0 +1,27 @@
+{
+  "id": "bdf9cf2b0",
+  "name": "Build all fixes 2",
+  "command": "./gradlew :app:compileDebugUnitTestKotlin :app:testDebugUnitTest :app:assembleDebug --console=plain > /tmp/all2.log 2>&1; echo \"EXIT=$?\"; grep -E \"^e: |FAILED|BUILD\" /tmp/all2.log | head -20",
+  "status": "completed",
+  "outputPath": ".pi/tasks/01a22788-28e2-7456-b713-e89d5f2b7699-31486/bdf9cf2b0.output",
+  "cwd": "/root/speedrun-timer-android",
+  "startTime": 1795966860462,
+  "endTime": 1795966917176,
+  "exitCode": 0,
+  "signal": null,
+  "pid": 32458,
+  "bytesWritten": 579,
+  "isAgent": true,
+  "surviveReload": false,
+  "notified": true,
+  "notifyOnCompletion": true,
+  "triggerOnCompletion": true,
+  "shellPolicy": {
+    "policy": "inherit",
+    "executable": "/bin/sh",
+    "argvPrefix": [
+      "-c"
+    ],
+    "dialect": "posix"
+  }
+}

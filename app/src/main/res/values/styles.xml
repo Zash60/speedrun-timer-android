@@ -1,22 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <!--
+      Base application theme. Material 3 is the rulebook for structure and interaction; the brand
+      shows through the colour roles below rather than through one accent colour sprayed over
+      everything.
+    -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="colorSecondary">@color/colorPrimary</item>
+        <item name="colorOnSecondary">@color/colorOnPrimary</item>
+        <item name="colorSurface">@color/backgroundSurface</item>
+        <item name="colorOnSurface">@color/textPrimary</item>
+        <item name="colorSurfaceVariant">@color/backgroundSurface</item>
+        <item name="colorOnSurfaceVariant">@color/textSecondary</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="android:colorBackground">@color/backgroundSurface</item>
+        <item name="colorError">@color/colorAccent</item>
+        <!-- Structure owns one colour; emphasis spends the accent, so the two never compete. -->
         <item name="colorAccent">@color/colorAccent</item>
+        <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="actionModeBackground">@color/colorPrimary</item>
+        <!--
+          The overflow popup draws its background from popupMenuBackground, which Material points
+          at its own overlay surface - that is where the lavender came from, with the toolbar's dark
+          app bar theme giving the items white text on top of it. Naming it here puts the popup on
+          the app's own surfaces, in whichever scheme is active.
+        -->
+        <item name="popupMenuBackground">@drawable/app_popup_background</item>
     </style>
 
-    <style name="SettingsTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
+    <style name="SettingsTheme" parent="AppTheme" />
+
+    <!-- The app bar carries a white title, so its overlay stays dark in both schemes. -->
+    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.Material3.Dark.ActionBar" />
+
+    <!--
+      The overflow popup follows the scheme. Material points popupMenuBackground at its own
+      overlay surface, which came out lavender, and the popup is built against the toolbar's dark
+      app bar overlay, which is what left the items white on it. Both are named here so the popup
+      is drawn on the app's own surface with text that can be read on it.
+    -->
+    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3">
+        <item name="popupMenuBackground">@drawable/app_popup_background</item>
+        <item name="android:textColorPrimary">@color/textPrimary</item>
+        <item name="android:textColorSecondary">@color/textSecondary</item>
+        <item name="colorOnSurface">@color/textPrimary</item>
+        <item name="colorControlNormal">@color/textPrimary</item>
     </style>
 
-    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="AppPreferenceDialogTheme" parent="Theme.Material3.DayNight.Dialog" />
 
-    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+    <!--
+      Everything structural about the preference list lives here. The night variant of
+      AppPreferenceThemeOverlay only has to carry the night colours, and inherits the rest from
+      this, rather than quietly dropping it and bringing the icon gutter back in dark mode.
+    -->
+    <style name="AppPreferenceThemeBase" parent="@style/PreferenceThemeOverlay">
+        <item name="preferenceCategoryTitleTextColor">@color/colorPrimary</item>
+        <item name="preferenceCategoryStyle">@style/AppPreferenceCategory</item>
+        <item name="preferenceStyle">@style/AppPreference</item>
+        <item name="dialogPreferenceStyle">@style/AppDialogPreference</item>
+        <item name="switchPreferenceCompatStyle">@style/AppSwitchPreferenceCompat</item>
+    </style>
+
+    <style name="AppPreferenceThemeOverlay" parent="AppPreferenceThemeBase" />
+
+    <!--
+      androidx.preference's own styles reserve a 48dp icon gutter on every row, and because the
+      value is set in the style itself it outranks whatever the theme says. Nothing here has an
+      icon, so that was 72dp of dead space on the left of every line.
+    -->
+    <style name="AppPreference" parent="@style/Preference.Material">
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="AppDialogPreference" parent="@style/Preference.DialogPreference.Material">
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="AppSwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material">
+        <item name="iconSpaceReserved">false</item>
+        <item name="android:widgetLayout">@layout/preference_widget_material_switch</item>
+    </style>
+
+    <!--
+      The default heading carries a divider above it and the same space on both sides, which reads
+      as a separator rather than a title. Dropping the divider and opening the space above is what
+      separates one section from the last.
+    -->
+    <style name="AppPreferenceCategory" parent="@style/Preference.Category.Material">
+        <item name="android:layout_marginTop">@dimen/preference_category_top_margin</item>
+        <item name="android:layout_marginBottom">@dimen/preference_category_bottom_margin</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
 
 </resources>

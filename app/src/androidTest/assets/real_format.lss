@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Run version="1.7.0">
+  <GameIcon />
+  <GameName>Test Game Real</GameName>
+  <CategoryName>Any%</CategoryName>
+  <Metadata><Run id="" /><Platform usesEmulator="False" /><Region /><Variables /></Metadata>
+  <Offset>00:00:00</Offset>
+  <AttemptCount>2</AttemptCount>
+  <AttemptHistory>
+    <Attempt id="1" started="08/30/2015 19:18:51" ended="08/30/2015 19:31:14" />
+    <Attempt id="2" started="08/31/2015 10:00:00" ended="08/31/2015 10:05:00">
+      <RealTime>00:05:00.0000000</RealTime>
+      <GameTime>00:05:00.0000000</GameTime>
+    </Attempt>
+  </AttemptHistory>
+  <Segments>
+    <Segment>
+      <Icon /><Name>Green Greens</Name>
+      <SplitTimes><SplitTime name="Personal Best">00:01:00.0000000</SplitTime></SplitTimes>
+      <BestSegmentTime>00:00:55.0000000</BestSegmentTime>
+    </Segment>
+    <Segment>
+      <Icon /><Name>Castle LoLoLo</Name>
+      <SplitTimes><SplitTime name="Personal Best">00:02:30.0000000</SplitTime></SplitTimes>
+      <BestSegmentTime>00:01:20.0000000</BestSegmentTime>
+    </Segment>
+  </Segments>
+</Run>

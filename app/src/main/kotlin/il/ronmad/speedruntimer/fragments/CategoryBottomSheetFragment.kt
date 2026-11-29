@@ -7,13 +7,16 @@ import android.view.ViewGroup
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import il.ronmad.speedruntimer.databinding.CategoryBottomSheetDialogBinding
 
+/**
+ * The actions offered on a category. The sheet is a dialog fragment, so the framework recreates it
+ * after a configuration change and any listener held as a field on it would be lost. The chosen
+ * action is therefore reported back through [setFragmentResultListener], which reaches whoever is
+ * listening however the sheet came to be on screen.
+ */
 class CategoryBottomSheetFragment : BottomSheetDialogFragment() {
 
     private var _viewBinding: CategoryBottomSheetDialogBinding? = null
     private val viewBinding get() = _viewBinding!!
-
-    var onLaunchTimerClickListener: (() -> Unit)? = null
-    var onViewSplitsClickListener: (() -> Unit)? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -27,11 +30,11 @@ class CategoryBottomSheetFragment : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewBinding.launchTimerItem.setOnClickListener {
-            onLaunchTimerClickListener?.invoke()
+            reportAction(ACTION_LAUNCH_TIMER)
             dismissAllowingStateLoss()
         }
         viewBinding.viewSplitsItem.setOnClickListener {
-            onViewSplitsClickListener?.invoke()
+            reportAction(ACTION_VIEW_SPLITS)
             dismissAllowingStateLoss()
         }
     }
@@ -39,5 +42,19 @@ class CategoryBottomSheetFragment : BottomSheetDialogFragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _viewBinding = null
+    }
+
+    private fun reportAction(action: String) {
+        parentFragmentManager.setFragmentResult(
+            REQUEST_KEY, Bundle().apply { putString(KEY_ACTION, action) }
+        )
+    }
+
+    companion object {
+
+        const val REQUEST_KEY = "category_bottom_sheet"
+        const val KEY_ACTION = "action"
+        const val ACTION_LAUNCH_TIMER = "launch_timer"
+        const val ACTION_VIEW_SPLITS = "view_splits"
     }
 }

@@ -124,14 +124,11 @@
     <string name="pref_timer_countdown_summary_off">Off \u2014 the clock starts at zero</string>
     <string name="pref_timer_countdown_summary">The clock starts at %1$s instead of zero</string>
     <string name="pref_timer_show_millis_title">Show milliseconds</string>
-    <string name="pref_timer_show_millis_summary">Adds the hundredths the clock can already resolve</string>
     <string name="pref_timer_always_show_minutes_title">Always show minutes</string>
     <string name="pref_always_show_minutes_summary_true">The clock always shows minutes, even under a minute</string>
     <string name="pref_always_show_minutes_summary_false">Minutes appear only once the run passes a minute</string>
     <string name="pref_timer_show_delta_title">Show delta</string>
-    <string name="pref_timer_show_delta_summary">Difference against the time being compared against</string>
     <string name="pref_timer_show_current_split_title">Show current split</string>
-    <string name="pref_timer_show_current_split_summary">Name of the split the run is on</string>
 
     <string name="pref_save_time_data_title">Save times</string>
     <string name="pref_save_time_data_summary_true">Save new best times and splits when resetting</string>

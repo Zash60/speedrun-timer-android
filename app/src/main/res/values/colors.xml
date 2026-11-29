@@ -12,7 +12,6 @@
       headings and the switches use.
     -->
     <color name="appBarSurface">#007681</color>
-    <color name="colorPrimaryDark">#00565E</color>
     <color name="colorAccent">#C62828</color>
     <color name="colorOnPrimary">#FFFFFFFF</color>
     <color name="colorHighlightedListItem">#66007681</color>
@@ -23,7 +22,6 @@
 
     <!-- Outlines. Keeps a light swatch readable against a light surface. -->
     <color name="outline">#61000000</color>
-    <color name="divider">#1F000000</color>
     <color name="backgroundSurface">#FFFFFFFF</color>
 
     <color name="colorTimerNeutralDefault">#A0000000</color>
@@ -33,10 +31,8 @@
     <color name="colorTimerBestSegmentDefault">#A0FFD700</color>
     <color name="colorTimerBackgroundDefault">#00AAAAAA</color>
 
-    <color name="colorOnBackgroundImage">#FFFFFFFF</color>
     <color name="colorSplitImagePlaceholder">#33FFFFFF</color>
     <!-- Washed over a chosen timer background so the configured digit colours stay readable. -->
-    <color name="timerImageScrim">#B3FFFFFF</color>
     <color name="colorTimerScrimDefault">#B3FFFFFF</color>
 
 </resources>

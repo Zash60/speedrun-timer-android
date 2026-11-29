@@ -1,5 +1,0 @@
-EXIT=1
-e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/activities/MainActivity.kt:151:53 Cannot access 'fun refreshList(clearSelection: Boolean = ...): Unit': it is private in 'il.ronmad.speedruntimer.fragments.CategoryListFragment'.
-e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/activities/MainActivity.kt:152:47 Cannot access 'fun refresh(clearSelection: Boolean = ...): Unit': it is private in 'il.ronmad.speedruntimer.fragments.SplitsFragment'.
-> Task :app:compileDebugKotlin FAILED
-BUILD FAILED in 54s

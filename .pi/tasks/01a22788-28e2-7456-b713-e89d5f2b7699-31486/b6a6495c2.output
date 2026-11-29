@@ -1,7 +1,0 @@
-EXIT=1
-e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/activities/MainActivity.kt:149:20 Unresolved reference 'CategoryListFragment'.
-e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/activities/MainActivity.kt:149:53 Unresolved reference 'refreshList'.
-e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/activities/MainActivity.kt:150:20 Unresolved reference 'SplitsFragment'.
-e: file:///root/speedrun-timer-android/app/src/main/kotlin/il/ronmad/speedruntimer/activities/MainActivity.kt:150:47 Unresolved reference 'refresh'.
-> Task :app:compileDebugKotlin FAILED
-BUILD FAILED in 1m 17s

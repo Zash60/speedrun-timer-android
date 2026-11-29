@@ -11,9 +11,13 @@ want to run on the go. It manages your games, categories and splits, looks up
 
 ## Screenshots
 
-Games list | Timer overlay
+Games list | Categories
 ---|---
-![Games list](/img/screenshot1.png) | ![Timer overlay](/img/screenshot3.png)
+![Games list](img/games-list.png) | ![Categories](img/categories.png)
+
+Splits | Timer overlay
+---|---
+![Splits](img/splits.png) | ![Timer overlay](img/timer-overlay.png)
 
 ## What's in it
 

@@ -42,6 +42,7 @@
     <string name="dialog_clear_splits">PB and Best Segments will be lost. Are you sure?</string>
     <string name="toast_close_active_timer">"Please close the currently active timer."</string>
     <string name="toast_allow_permission">"Please allow the app to display over other apps for the timer to work."</string>
+    <string name="toast_timer_controls">"Tap: start/pause · Long-press: reset · Drag: move"</string>
     <string name="close_timer">Close timer</string>
     <string name="menu_delete">Delete</string>
     <string name="menu_edit">Edit</string>

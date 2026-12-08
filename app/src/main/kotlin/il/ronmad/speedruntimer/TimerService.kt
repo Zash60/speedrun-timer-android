@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.IBinder
 import android.util.DisplayMetrics
 import android.view.*
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.app.NotificationCompat
@@ -388,9 +389,9 @@ class TimerService : Service() {
                     }
                     MotionEvent.ACTION_MOVE -> {
                         val displaySize = displaySize()
-                        val targetX = (initialX - (event.rawX - initialTouchX).toInt())
+                        val targetX = (initialX + (event.rawX - initialTouchX).toInt())
                             .coerceIn(0, displaySize.x - v.width)
-                        val targetY = (initialY - (event.rawY - initialTouchY).toInt())
+                        val targetY = (initialY + (event.rawY - initialTouchY).toInt())
                             .coerceIn(0, displaySize.y - v.height)
                         if (moved || (targetX - initialX).toDouble().pow(2.0) + (targetY - initialY).toDouble()
                                 .pow(2.0) >= 30 * 30
@@ -550,7 +551,7 @@ class TimerService : Service() {
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         )
-        mWindowParams.gravity = Gravity.BOTTOM or Gravity.END
+        mWindowParams.gravity = Gravity.TOP or Gravity.START
 
         mWindowManager.addView(mBinding.root, mWindowParams)
         // The view has no size until the first layout pass, so the background is only decoded and
@@ -681,6 +682,7 @@ class TimerService : Service() {
             chronometer?.compareAgainst = category?.bestTime ?: 0L
         }
         chronometer?.start()
+        Toast.makeText(this, R.string.toast_timer_controls, Toast.LENGTH_LONG).show()
     }
 
     private fun timerStop() {

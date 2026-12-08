@@ -10,7 +10,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.setFragmentResultListener
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
@@ -25,10 +24,6 @@ import il.ronmad.speedruntimer.data.Category
 import il.ronmad.speedruntimer.data.Game
 import il.ronmad.speedruntimer.databinding.FragmentCategoryListBinding
 import il.ronmad.speedruntimer.showToast
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 class CategoryListFragment : BaseFragment<FragmentCategoryListBinding>(FragmentCategoryListBinding::inflate) {
 
@@ -47,7 +42,6 @@ class CategoryListFragment : BaseFragment<FragmentCategoryListBinding>(FragmentC
      * another game's category screen.
      */
     private var waitingForTimerPermission = false
-    private var permissionRetryJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,22 +100,15 @@ class CategoryListFragment : BaseFragment<FragmentCategoryListBinding>(FragmentC
     }
 
     override fun onDestroyView() {
-        permissionRetryJob?.cancel()
-        permissionRetryJob = null
         super.onDestroyView()
     }
 
     override fun onResume() {
         super.onResume()
         refreshList()
-        if (waitingForTimerPermission) {
-            if (!TimerService.IS_ACTIVE) {
-                if (Settings.canDrawOverlays(context)) {
-                    launchTimer()
-                } else {
-                    checkPermissionAndStartTimerDelayed()
-                }
-            }
+        if (waitingForTimerPermission && !TimerService.IS_ACTIVE && Settings.canDrawOverlays(context)) {
+            waitingForTimerPermission = false
+            launchTimer()
         }
     }
 
@@ -222,20 +209,6 @@ class CategoryListFragment : BaseFragment<FragmentCategoryListBinding>(FragmentC
      * is retried a few times. Runs as a cancellable coroutine tied to this fragment, so the
      * retries stop as soon as it goes away instead of piling up across resumes.
      */
-    private fun checkPermissionAndStartTimerDelayed() {
-        permissionRetryJob?.cancel()
-        permissionRetryJob = lifecycleScope.launch {
-            repeat(3) {
-                delay(500)
-                if (!isActive) return@launch
-                if (Settings.canDrawOverlays(context)) {
-                    launchTimer()
-                    return@launch
-                }
-            }
-        }
-    }
-
     private fun addCategory(name: String) {
         val game = game ?: return
         launchOnView {
